@@ -1,0 +1,12 @@
+{
+  "name": "SHYRED Music Hub",
+  "short_name": "MusicHub",
+  "start_url": "/Music_Hub.html",
+  "display": "standalone",
+  "background_color": "#0a0b1a",
+  "theme_color": "#b447eb",
+  "icons": [
+    {"src":"/favicon.ico","sizes":"64x64 32x32 16x16","type":"image/x-icon"},
+    {"src":"/placeholder.svg","sizes":"512x512","type":"image/svg+xml"}
+  ]
+}

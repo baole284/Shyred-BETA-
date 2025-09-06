@@ -1,0 +1,4650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shyred - Music Hub</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #0a0b1a;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* CSS Variables */
+        :root {
+            --cyber-dark: hsl(230, 25%, 3%);
+            --cyber-purple: hsl(280, 90%, 65%);
+            --cyber-blue: hsl(220, 90%, 60%);
+            --cyber-pink: hsl(320, 85%, 70%);
+            --cyber-glow: hsl(280, 100%, 75%);
+        }
+
+        /* Container */
+        .container {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background Effects */
+        .background-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--cyber-dark) 0%, var(--cyber-dark) 60%, var(--cyber-purple) 100%);
+            opacity: 0.2;
+            z-index: 1;
+        }
+
+        .particles-container {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--cyber-glow);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+
+        /* Navigation */
+        .navigation {
+            position: relative;
+            z-index: 10;
+            padding: 24px 32px;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-auth {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .auth-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .auth-btn-login {
+            color: var(--cyber-purple);
+            border-color: var(--cyber-purple);
+            background: transparent;
+        }
+
+        .auth-btn-login:hover {
+            background: var(--cyber-purple);
+            color: white;
+        }
+
+        .auth-btn-register {
+            background: linear-gradient(45deg, var(--cyber-purple), var(--cyber-blue));
+            color: white;
+            box-shadow: 0 4px 15px rgba(180, 71, 235, 0.3);
+        }
+
+        .auth-btn-register:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(180, 71, 235, 0.5);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .user-info:hover {
+            background: rgba(180, 71, 235, 0.2);
+        }
+
+        .user-name {
+            color: var(--cyber-glow);
+            font-weight: 500;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--cyber-glow);
+            text-shadow: 0 0 20px var(--cyber-glow);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--cyber-glow);
+            object-fit: cover;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--cyber-glow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 48px;
+        }
+
+        .nav-link {
+            color: #9ca3af;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--cyber-glow);
+            text-shadow: 0 0 10px var(--cyber-glow);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            background: rgba(10, 11, 26, 0.8);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(180, 71, 235, 0.3);
+            padding: 32px 16px;
+        }
+
+        .sidebar-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .sidebar-letter {
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            text-align: center;
+        }
+
+        .sidebar-letter:hover {
+            color: var(--cyber-glow);
+            text-shadow: 0 0 10px var(--cyber-glow);
+        }
+
+        /* Main Content */
+        .main-content {
+            position: relative;
+            z-index: 10;
+            padding: 48px 32px 48px 100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 80vh;
+        }
+
+        /* Hero Content */
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .hero-title {
+            font-size: 112px;
+            font-weight: 900;
+            margin-bottom: 32px;
+            background: linear-gradient(to right, var(--cyber-purple), var(--cyber-pink), var(--cyber-blue));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+
+        .hero-description {
+            color: #d1d5db;
+            font-size: 18px;
+            line-height: 1.7;
+            margin-bottom: 48px;
+            max-width: 500px;
+        }
+
+        .highlight-glow {
+            color: var(--cyber-glow);
+            text-shadow: 0 0 10px var(--cyber-glow);
+        }
+
+        .highlight-purple {
+            color: var(--cyber-purple);
+            text-shadow: 0 0 10px var(--cyber-purple);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 64px;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: white;
+            color: black;
+        }
+
+        .btn-primary:hover {
+            background: #f3f4f6;
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--cyber-purple);
+            border: 2px solid var(--cyber-purple);
+        }
+
+        .btn-secondary:hover {
+            background: var(--cyber-purple);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(180, 71, 235, 0.4);
+        }
+
+        /* Statistics */
+        .statistics {
+            display: flex;
+            gap: 48px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 4px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .stat-label {
+            color: #9ca3af;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* Character Section */
+        .character-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .character-container {
+            position: relative;
+        }
+
+        .character-bg-glow {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, var(--cyber-purple), var(--cyber-blue));
+            opacity: 0.3;
+            border-radius: 50%;
+            filter: blur(64px);
+            scale: 1.1;
+        }
+
+        .character-image-wrapper {
+            position: relative;
+            width: 384px;
+            height: 384px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 1px solid var(--cyber-purple);
+            box-shadow: 0 0 30px var(--cyber-glow);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .character-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .character-outer-glow {
+            position: absolute;
+            inset: -16px;
+            background: linear-gradient(to right, var(--cyber-purple), var(--cyber-blue), var(--cyber-pink));
+            opacity: 0.2;
+            border-radius: 50%;
+            filter: blur(24px);
+        }
+
+        /* Additional Glow Effects */
+        .glow-effect {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(64px);
+            pointer-events: none;
+        }
+
+        .glow-purple {
+            top: 25%;
+            left: 25%;
+            width: 256px;
+            height: 256px;
+            background: var(--cyber-purple);
+            opacity: 0.1;
+        }
+
+        .glow-blue {
+            bottom: 25%;
+            right: 25%;
+            width: 192px;
+            height: 192px;
+            background: var(--cyber-blue);
+            opacity: 0.1;
+        }
+
+        /* User Menu */
+        .user-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-menu-dropdown {
+            position: absolute;
+            top: calc(100% + 5px);
+            right: 0;
+            background: rgba(10, 11, 26, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 12px;
+            padding: 10px 0;
+            min-width: 180px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .user-menu-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid rgba(180, 71, 235, 0.3);
+        }
+
+        .user-menu:hover .user-menu-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* Extend hover area */
+        .user-menu::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: calc(100% + 15px);
+            z-index: 999;
+        }
+
+        .user-menu-item {
+            display: block;
+            padding: 10px 20px;
+            color: #d1d5db;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .user-menu-item:hover {
+            background: rgba(180, 71, 235, 0.2);
+            color: var(--cyber-glow);
+        }
+
+        /* Welcome notification */
+        .welcome-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--cyber-blue), var(--cyber-purple));
+            color: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            z-index: 10000;
+            animation: slideInRight 0.5s ease;
+            box-shadow: 0 10px 40px rgba(43, 108, 238, 0.4);
+            font-size: 16px;
+            display: none;
+        }
+
+        /* Animations */
+        @keyframes pulse-glow {
+            0% {
+                box-shadow: 0 0 5px var(--cyber-glow), 0 0 10px var(--cyber-glow), 0 0 15px var(--cyber-glow);
+                opacity: 0.6;
+            }
+            100% {
+                box-shadow: 0 0 10px var(--cyber-glow), 0 0 20px var(--cyber-glow), 0 0 30px var(--cyber-glow);
+                opacity: 1;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+                gap: 48px;
+                padding: 48px 32px;
+            }
+            
+            .hero-title {
+                font-size: 80px;
+            }
+            
+            .character-image-wrapper {
+                width: 300px;
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 24px;
+            }
+            
+            .nav-link {
+                font-size: 14px;
+            }
+            
+            .hero-title {
+                font-size: 64px;
+                text-align: center;
+            }
+            
+            .hero-description {
+                font-size: 16px;
+                text-align: center;
+            }
+            
+            .action-buttons {
+                justify-content: center;
+            }
+            
+            .statistics {
+                justify-content: center;
+                gap: 32px;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .main-content {
+                padding: 48px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 48px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .statistics {
+                flex-direction: column;
+                gap: 24px;
+            }
+            
+            .character-image-wrapper {
+                width: 250px;
+                height: 250px;
+            }
+        }
+
+        /* Weather Widget */
+        .weather-widget {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 280px;
+            background: rgba(10, 11, 26, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            z-index: 100;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .weather-widget:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(180, 71, 235, 0.3);
+        }
+
+        .weather-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .weather-title {
+            font-weight: 600;
+            color: var(--cyber-glow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .weather-refresh {
+            background: none;
+            border: none;
+            color: var(--cyber-glow);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+
+        .weather-refresh:hover {
+            background: rgba(180, 71, 235, 0.2);
+            transform: rotate(180deg);
+        }
+
+        .weather-location {
+            font-size: 14px;
+            color: #9ca3af;
+            margin-bottom: 10px;
+        }
+
+        .weather-temp {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--cyber-glow);
+            text-shadow: 0 0 10px var(--cyber-glow);
+            margin-bottom: 5px;
+        }
+
+        .weather-condition {
+            font-size: 16px;
+            color: #d1d5db;
+            margin-bottom: 15px;
+            text-transform: capitalize;
+        }
+
+        .weather-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .weather-detail {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .weather-detail i {
+            color: var(--cyber-blue);
+        }
+
+        .weather-forecast {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .forecast-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px 5px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(180, 71, 235, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .forecast-item:hover {
+            background: rgba(180, 71, 235, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .forecast-day {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 5px;
+        }
+
+        .forecast-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .forecast-temp {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--cyber-glow);
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive weather widget */
+        @media (max-width: 768px) {
+            .weather-widget {
+                position: relative;
+                width: 100%;
+                margin-bottom: 20px;
+                top: 0;
+                left: 0;
+            }
+        }
+
+        /* Voice Command Widget */
+        .voice-widget {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: rgba(10, 11, 26, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            z-index: 100;
+            transition: all 0.3s ease;
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        .voice-widget:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(180, 71, 235, 0.3);
+        }
+
+        .voice-widget.listening {
+            border-color: var(--cyber-pink);
+            box-shadow: 0 0 20px rgba(233, 99, 188, 0.5);
+            animation: voice-pulse 1.5s ease-in-out infinite;
+        }
+
+        .voice-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .voice-title {
+            font-weight: 600;
+            color: var(--cyber-glow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .voice-toggle {
+            background: none;
+            border: 2px solid var(--cyber-glow);
+            color: var(--cyber-glow);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            font-size: 18px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-toggle:hover {
+            background: var(--cyber-glow);
+            color: var(--cyber-dark);
+            transform: scale(1.1);
+        }
+
+        .voice-toggle.listening {
+            background: var(--cyber-pink);
+            border-color: var(--cyber-pink);
+            color: white;
+            animation: voice-button-pulse 1s ease-in-out infinite;
+        }
+
+        .voice-status {
+            font-size: 14px;
+            color: #9ca3af;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .voice-status.listening {
+            color: var(--cyber-pink);
+            font-weight: 600;
+        }
+
+        .voice-transcript {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(180, 71, 235, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 60px;
+            font-size: 14px;
+            color: #d1d5db;
+            font-style: italic;
+        }
+
+        .voice-transcript.active {
+            border-color: var(--cyber-pink);
+            background: rgba(233, 99, 188, 0.1);
+            color: white;
+            font-style: normal;
+        }
+
+        .voice-commands {
+            margin-top: 15px;
+        }
+
+        .voice-commands::before {
+            content: 'Quick Commands:';
+            display: block;
+            font-size: 12px;
+            color: var(--cyber-glow);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .command-item {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            margin-bottom: 5px;
+            border-left: 3px solid var(--cyber-blue);
+            transition: all 0.3s ease;
+        }
+
+        .command-item:hover {
+            background: rgba(180, 71, 235, 0.1);
+            transform: translateX(5px);
+        }
+
+        .command-text {
+            font-size: 12px;
+            color: #d1d5db;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes voice-pulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(233, 99, 188, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(233, 99, 188, 0.8);
+            }
+        }
+
+        @keyframes voice-button-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Responsive voice widget */
+        @media (max-width: 768px) {
+            .voice-widget {
+                position: relative;
+                width: 100%;
+                margin-bottom: 20px;
+                top: 0;
+                right: 0;
+            }
+        }
+
+        /* Drag and Drop System */
+        .draggable-widget {
+            cursor: move;
+            user-select: none;
+            position: relative;
+        }
+
+        .draggable-widget.dragging {
+            opacity: 0.8;
+            transform: rotate(5deg);
+            z-index: 1000;
+            box-shadow: 0 20px 40px rgba(180, 71, 235, 0.6);
+        }
+
+        .widget-drag-handle {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 20px;
+            height: 20px;
+            background: rgba(180, 71, 235, 0.8);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            cursor: grab;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .widget-drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .draggable-widget:hover .widget-drag-handle {
+            opacity: 1;
+        }
+
+        .customization-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(10, 11, 26, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 16px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .panel-toggle {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--cyber-purple), var(--cyber-blue));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .panel-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(180, 71, 235, 0.5);
+        }
+
+        .panel-content {
+            width: 320px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            padding: 0 20px;
+        }
+
+        .customization-panel.open .panel-content {
+            max-height: 500px;
+            padding: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: var(--cyber-glow);
+        }
+
+        .panel-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .close-panel {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .close-panel:hover {
+            background: rgba(180, 71, 235, 0.2);
+            color: var(--cyber-glow);
+        }
+
+        .widget-library h4,
+        .layout-controls h4 {
+            color: var(--cyber-blue);
+            font-size: 14px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .library-widgets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .library-widget {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(180, 71, 235, 0.2);
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .library-widget:hover {
+            background: rgba(180, 71, 235, 0.1);
+            border-color: var(--cyber-glow);
+            transform: translateY(-2px);
+        }
+
+        .library-widget:active {
+            cursor: grabbing;
+        }
+
+        .library-widget i {
+            font-size: 24px;
+            color: var(--cyber-glow);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .library-widget span {
+            font-size: 12px;
+            color: #d1d5db;
+        }
+
+        .layout-controls {
+            border-top: 1px solid rgba(180, 71, 235, 0.2);
+            padding-top: 20px;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .control-btn:hover {
+            background: var(--cyber-purple);
+            border-color: var(--cyber-glow);
+        }
+
+        .widget-drop-zone {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 2px dashed rgba(180, 71, 235, 0.5);
+            border-radius: 16px;
+            background: rgba(10, 11, 26, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--cyber-glow);
+            z-index: 999;
+            transition: all 0.3s ease;
+        }
+
+        .widget-drop-zone.active {
+            display: flex;
+            animation: pulse-border 1.5s ease-in-out infinite;
+        }
+
+        .widget-drop-zone.drag-over {
+            border-color: var(--cyber-pink);
+            background: rgba(233, 99, 188, 0.1);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .drop-zone-indicator i {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .drop-zone-indicator span {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% {
+                border-color: rgba(180, 71, 235, 0.5);
+            }
+            50% {
+                border-color: rgba(180, 71, 235, 0.8);
+            }
+        }
+
+        /* Dynamic Widgets */
+        .dynamic-widget {
+            position: fixed;
+            background: rgba(10, 11, 26, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            z-index: 100;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .dynamic-widget:hover {
+            box-shadow: 0 10px 25px rgba(180, 71, 235, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(180, 71, 235, 0.2);
+        }
+
+        .widget-title {
+            font-weight: 600;
+            color: var(--cyber-glow);
+            font-size: 14px;
+        }
+
+        .widget-close {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 2px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .widget-close:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .widget-content {
+            font-size: 14px;
+            color: #d1d5db;
+        }
+
+        /* Calculator Widget Specific Styles */
+        .calc-display {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 6px;
+            padding: 10px;
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            color: var(--cyber-glow);
+            margin-bottom: 10px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+
+        .calc-buttons button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 4px;
+            color: white;
+            padding: 12px 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .calc-buttons button:hover {
+            background: var(--cyber-purple);
+            border-color: var(--cyber-glow);
+        }
+
+        .calc-buttons button:active {
+            transform: scale(0.95);
+        }
+
+        /* Notes Widget Specific Styles */
+        .notes-area {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 6px;
+            padding: 10px;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+            outline: none;
+        }
+
+        .notes-area:focus {
+            border-color: var(--cyber-glow);
+            box-shadow: 0 0 10px rgba(180, 71, 235, 0.3);
+        }
+
+        .notes-area::placeholder {
+            color: #6b7280;
+        }
+
+        /* Clock Widget Specific Styles */
+        .clock-display {
+            font-family: 'Courier New', monospace;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--cyber-glow);
+            text-align: center;
+            text-shadow: 0 0 10px var(--cyber-glow);
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            border: 1px solid rgba(180, 71, 235, 0.3);
+        }
+
+        /* Music Player Widget Specific Styles */
+        .music-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .music-controls button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: var(--cyber-glow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .music-controls button:hover {
+            background: var(--cyber-purple);
+            transform: scale(1.1);
+        }
+
+        .music-info {
+            text-align: center;
+        }
+
+        .track-name {
+            color: var(--cyber-glow);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .progress {
+            background: linear-gradient(90deg, var(--cyber-purple), var(--cyber-blue));
+            height: 100%;
+            width: 30%;
+            border-radius: 10px;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        /* 3D Holographic Effects */
+        .hologram-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            perspective: 1000px;
+            overflow: hidden;
+        }
+
+        .hologram-avatar {
+            position: absolute;
+            bottom: 50px;
+            right: 100px;
+            width: 200px;
+            height: 300px;
+            transform-style: preserve-3d;
+            animation: hologram-float 4s ease-in-out infinite;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .hologram-avatar.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .hologram-projection {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                rgba(180, 71, 235, 0.1) 0%,
+                rgba(43, 108, 238, 0.1) 50%,
+                rgba(233, 99, 188, 0.1) 100%
+            );
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 10px;
+            transform: rotateY(-15deg) rotateX(5deg);
+            box-shadow:
+                0 0 30px rgba(180, 71, 235, 0.5),
+                inset 0 0 30px rgba(180, 71, 235, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .hologram-scanlines {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent 0px,
+                transparent 2px,
+                rgba(180, 71, 235, 0.1) 2px,
+                rgba(180, 71, 235, 0.1) 4px
+            );
+            animation: scanlines 2s linear infinite;
+            pointer-events: none;
+        }
+
+        .hologram-content {
+            position: relative;
+            padding: 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .hologram-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid var(--cyber-glow);
+            box-shadow: 0 0 20px var(--cyber-glow);
+            margin-bottom: 15px;
+            animation: hologram-pulse 3s ease-in-out infinite;
+        }
+
+        .hologram-info {
+            text-align: center;
+            color: var(--cyber-glow);
+        }
+
+        .holo-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px var(--cyber-glow);
+        }
+
+        .holo-status {
+            font-size: 12px;
+            color: #22c55e;
+            text-shadow: 0 0 10px #22c55e;
+        }
+
+        .hologram-base {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 20px;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(180, 71, 235, 0.5) 50%,
+                transparent 100%
+            );
+            border-radius: 50%;
+            filter: blur(5px);
+            animation: base-pulse 2s ease-in-out infinite;
+        }
+
+        /* 3D Data Visualization Cube */
+        .hologram-data-viz {
+            position: absolute;
+            top: 50%;
+            left: 100px;
+            transform: translateY(-50%);
+            width: 150px;
+            height: 150px;
+            transform-style: preserve-3d;
+            animation: cube-rotate 20s linear infinite;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .hologram-data-viz.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .data-cube {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(180, 71, 235, 0.1);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .cube-face.front {
+            transform: rotateY(0deg) translateZ(75px);
+        }
+
+        .cube-face.back {
+            transform: rotateY(180deg) translateZ(75px);
+        }
+
+        .cube-face.right {
+            transform: rotateY(90deg) translateZ(75px);
+        }
+
+        .cube-face.left {
+            transform: rotateY(-90deg) translateZ(75px);
+        }
+
+        .cube-face.top {
+            transform: rotateX(90deg) translateZ(75px);
+        }
+
+        .cube-face.bottom {
+            transform: rotateX(-90deg) translateZ(75px);
+        }
+
+        /* Cube Face Content */
+        .data-stream {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            height: 100%;
+            padding: 20px;
+        }
+
+        .data-point {
+            width: 10px;
+            height: 10px;
+            background: var(--cyber-glow);
+            border-radius: 50%;
+            animation: data-pulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 10px var(--cyber-glow);
+        }
+
+        .data-point:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        .data-point:nth-child(3) {
+            animation-delay: 1s;
+        }
+
+        .data-grid {
+            background: repeating-linear-gradient(
+                0deg,
+                transparent 0px,
+                transparent 14px,
+                rgba(180, 71, 235, 0.3) 14px,
+                rgba(180, 71, 235, 0.3) 15px
+            ),
+            repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                transparent 14px,
+                rgba(180, 71, 235, 0.3) 14px,
+                rgba(180, 71, 235, 0.3) 15px
+            );
+            width: 100%;
+            height: 100%;
+        }
+
+        .wave-pattern {
+            background: radial-gradient(
+                circle at 50% 50%,
+                rgba(43, 108, 238, 0.3) 0%,
+                transparent 70%
+            );
+            width: 100%;
+            height: 100%;
+            animation: wave-animation 3s ease-in-out infinite;
+        }
+
+        .circuit-pattern {
+            background: linear-gradient(
+                45deg,
+                transparent 40%,
+                rgba(180, 71, 235, 0.3) 50%,
+                transparent 60%
+            );
+            width: 100%;
+            height: 100%;
+            animation: circuit-flow 4s linear infinite;
+        }
+
+        .neural-network {
+            background: radial-gradient(
+                circle,
+                rgba(233, 99, 188, 0.3) 2px,
+                transparent 2px
+            );
+            background-size: 20px 20px;
+            width: 100%;
+            height: 100%;
+            animation: neural-pulse 2s ease-in-out infinite;
+        }
+
+        .data-flow {
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(180, 71, 235, 0.5) 50%,
+                transparent 100%
+            );
+            background-size: 50px 100%;
+            width: 100%;
+            height: 100%;
+            animation: data-stream-flow 3s linear infinite;
+        }
+
+        /* Floating 3D Elements */
+        .floating-elements {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .floating-elements.active {
+            opacity: 1;
+        }
+
+        .floating-element {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--cyber-glow);
+            transform-style: preserve-3d;
+            animation: float-3d 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(odd) {
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--cyber-glow);
+        }
+
+        .floating-element:nth-child(even) {
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background: var(--cyber-blue);
+            box-shadow: 0 0 15px var(--cyber-blue);
+        }
+
+        /* Holographic Control Panel */
+        .holo-control-panel {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            background: rgba(10, 11, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            pointer-events: auto;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .holo-control-panel.active {
+            opacity: 1;
+        }
+
+        .control-title {
+            color: var(--cyber-glow);
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .holo-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--cyber-glow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-family: inherit;
+        }
+
+        .holo-btn:hover {
+            background: rgba(180, 71, 235, 0.2);
+            border-color: var(--cyber-glow);
+            transform: translateX(5px);
+        }
+
+        .holo-btn.active {
+            background: var(--cyber-purple);
+            border-color: var(--cyber-glow);
+            box-shadow: 0 0 15px rgba(180, 71, 235, 0.5);
+        }
+
+        /* Holographic Animations */
+        @keyframes hologram-float {
+            0%, 100% {
+                transform: translateY(0px) rotateY(-15deg);
+            }
+            50% {
+                transform: translateY(-10px) rotateY(15deg);
+            }
+        }
+
+        @keyframes scanlines {
+            0% {
+                transform: translateY(-100%);
+            }
+            100% {
+                transform: translateY(100%);
+            }
+        }
+
+        @keyframes hologram-pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 20px var(--cyber-glow);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 30px var(--cyber-glow);
+            }
+        }
+
+        @keyframes base-pulse {
+            0%, 100% {
+                opacity: 0.5;
+                transform: translateX(-50%) scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: translateX(-50%) scale(1.2);
+            }
+        }
+
+        @keyframes cube-rotate {
+            0% {
+                transform: translateY(-50%) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+            }
+            100% {
+                transform: translateY(-50%) rotateX(360deg) rotateY(360deg) rotateZ(360deg);
+            }
+        }
+
+        @keyframes data-pulse {
+            0%, 100% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+        }
+
+        @keyframes wave-animation {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.6;
+            }
+        }
+
+        @keyframes circuit-flow {
+            0% {
+                background-position: 0% 0%;
+            }
+            100% {
+                background-position: 200% 200%;
+            }
+        }
+
+        @keyframes neural-pulse {
+            0%, 100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes data-stream-flow {
+            0% {
+                background-position: -200px 0;
+            }
+            100% {
+                background-position: 200px 0;
+            }
+        }
+
+        @keyframes float-3d {
+            0%, 100% {
+                transform: translateY(0px) rotateX(0deg) rotateY(0deg);
+            }
+            33% {
+                transform: translateY(-20px) rotateX(120deg) rotateY(120deg);
+            }
+            66% {
+                transform: translateY(-10px) rotateX(240deg) rotateY(240deg);
+            }
+        }
+
+        /* Notification Center Styles */
+        .notification-center-btn {
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            color: var(--cyber-glow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            backdrop-filter: blur(10px);
+        }
+
+        .notification-center-btn:hover {
+            background: rgba(180, 71, 235, 0.2);
+            border-color: var(--cyber-glow);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(180, 71, 235, 0.4);
+        }
+
+        .notification-center-btn i {
+            font-size: 20px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: linear-gradient(45deg, var(--cyber-pink), #ef4444);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            animation: notification-pulse 2s infinite;
+        }
+
+        @keyframes notification-pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 15px rgba(239, 68, 68, 0.8);
+            }
+        }
+
+        /* Notification Center Modal */
+        .notification-center-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            backdrop-filter: blur(10px);
+        }
+
+        .notification-center-content {
+            background: rgba(10, 11, 26, 0.95);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            position: relative;
+        }
+
+        .notification-center-header {
+            background: linear-gradient(45deg, var(--cyber-purple), var(--cyber-blue));
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-center-title {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification-center-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .notification-center-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .notification-center-body {
+            padding: 0;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .notification-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(180, 71, 235, 0.2);
+        }
+
+        .notification-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .notification-tab.active {
+            color: var(--cyber-glow);
+            background: rgba(180, 71, 235, 0.1);
+        }
+
+        .notification-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--cyber-glow);
+        }
+
+        .notification-tab:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .notification-list {
+            padding: 20px;
+            display: none;
+        }
+
+        .notification-list.active {
+            display: block;
+        }
+
+        .notification-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(180, 71, 235, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notification-item:hover {
+            background: rgba(180, 71, 235, 0.1);
+            border-color: var(--cyber-glow);
+            transform: translateX(5px);
+        }
+
+        .notification-item.new::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--cyber-glow), var(--cyber-pink));
+        }
+
+        .notification-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .notification-item-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--cyber-glow);
+            margin-bottom: 5px;
+        }
+
+        .notification-item-time {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .notification-item-content {
+            color: #d1d5db;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .notification-item-type {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .notification-type-update {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .notification-type-feature {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .notification-type-announcement {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .notification-type-system {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .empty-notifications {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-notifications i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .notification-center-footer {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(180, 71, 235, 0.2);
+        }
+
+        .notification-footer-btn {
+            background: rgba(180, 71, 235, 0.2);
+            border: 1px solid rgba(180, 71, 235, 0.3);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--cyber-glow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .notification-footer-btn:hover {
+            background: var(--cyber-purple);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* Responsive Holographic Effects */
+        @media (max-width: 768px) {
+            .hologram-avatar {
+                bottom: 20px;
+                right: 20px;
+                width: 150px;
+                height: 200px;
+            }
+
+            .hologram-data-viz {
+                left: 20px;
+                width: 100px;
+                height: 100px;
+            }
+
+            .holo-control-panel {
+                right: 10px;
+                padding: 15px;
+            }
+
+            .control-buttons {
+                gap: 8px;
+            }
+
+            .holo-btn {
+                padding: 8px;
+                font-size: 11px;
+            }
+
+            .notification-center-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+
+            .notification-center-header {
+                padding: 15px 20px;
+            }
+
+            .notification-center-title {
+                font-size: 20px;
+            }
+
+            .notification-item {
+                padding: 15px;
+            }
+        }
+    </style>
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+    <div class="container">
+        <!-- Background Effects -->
+        <div class="background-gradient"></div>
+        <div class="particles-container" id="particles"></div>
+
+        <!-- Navigation -->
+        <nav class="navigation">
+            <div class="nav-content">
+                <div class="logo-section">
+                    <img id="userAvatar" class="user-avatar" src="" alt="User Avatar" style="display: none;">
+                    <div class="logo">SHYRED</div>
+                </div>
+                <div class="nav-links">
+                    <a href="index.html" class="nav-link active">HOME</a>
+                    <a href="video.html" class="nav-link">VIDEO</a>
+                    <a href="Music_Hub.html" class="nav-link">MUSIC HUB</a>
+                    <a href="chatting.html" class="nav-link">CHATTING</a>
+                </div>
+                <div class="notification-center-btn" id="notificationCenterBtn" title="Trung tâm thông báo">
+                    <i class='bx bx-bell'></i>
+                    <span class="notification-badge" id="notificationBadge">3</span>
+                </div>
+                <div class="nav-auth" id="navAuth">
+                    <a href="login.html" class="auth-btn auth-btn-login" id="loginBtn">Đăng nhập</a>
+                    <a href="register.html" class="auth-btn auth-btn-register" id="registerBtn">Đăng ký</a>
+                    <div class="user-menu" id="userMenu" style="display: none;">
+                        <div class="user-info" id="userInfo">
+                            <span class="user-name" id="userName">User</span>
+                        </div>
+                        <div class="user-menu-dropdown" id="userMenuDropdown">
+                            <button class="user-menu-item" onclick="window.location.href='profile.html'">Profile</button>
+                            <button class="user-menu-item" onclick="window.location.href='settings.html'">Settings</button>
+                            <button class="user-menu-item" onclick="logout()">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Notification Center Modal -->
+        <div class="notification-center-modal" id="notificationCenterModal">
+            <div class="notification-center-content">
+                <div class="notification-center-header">
+                    <div class="notification-center-title">
+                        <i class='bx bx-bell'></i>
+                        Trung tâm thông báo
+                    </div>
+                    <button class="notification-center-close" id="notificationCenterClose">
+                        <i class='bx bx-x'></i>
+                    </button>
+                </div>
+
+                <div class="notification-tabs">
+                    <button class="notification-tab active" data-tab="updates">Cập nhật</button>
+                    <button class="notification-tab" data-tab="features">Tính năng mới</button>
+                    <button class="notification-tab" data-tab="announcements">Thông báo</button>
+                    <button class="notification-tab" data-tab="system">Hệ thống</button>
+                </div>
+
+                <div class="notification-center-body">
+                    <!-- Updates Tab -->
+                    <div class="notification-list active" id="updates">
+                        <div class="notification-item new">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Cập nhật v2.1.0</div>
+                                    <div class="notification-item-time">2 giờ trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-update">Cập nhật</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Đã thêm hệ thống hạn chế thông báo nhanh trong cài đặt. Bạn có thể tùy chỉnh số lượng và thời gian hiển thị thông báo theo ý muốn.
+                            </div>
+                        </div>
+
+                        <div class="notification-item new">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Sửa lỗi mã hóa văn bản</div>
+                                    <div class="notification-item-time">3 giờ trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-update">Cập nhật</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Đã khắc phục vấn đề hiển thị ký tự "���" trong các trang web. Tất cả văn bản Tiếng Việt giờ đây hiển thị chính xác.
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Cải thiện hiệu suất</div>
+                                    <div class="notification-item-time">1 ngày trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-update">Cập nhật</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Tăng tốc độ tải trang lên 40% và giảm sử dụng bộ nhớ. Trải nghiệm mượt mà hơn trên mọi thiết bị.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Features Tab -->
+                    <div class="notification-list" id="features">
+                        <div class="notification-item new">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Xác thực sinh trắc học</div>
+                                    <div class="notification-item-time">4 giờ trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-feature">Tính năng</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Đăng nhập bằng vân tay, khuôn mặt hoặc giọng nói. Bảo mật cao với công nghệ AI tiên tiến.
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Hiệu ứng 3D Holographic</div>
+                                    <div class="notification-item-time">2 ngày trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-feature">Tính năng</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Avatar 3D, hiệu ứng hologram và hệ thống điều khiển tương tác mới. Trải nghiệm Cyberpunk chân thực.
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Widget thời tiết thông minh</div>
+                                    <div class="notification-item-time">3 ngày trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-feature">Tính năng</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Theo dõi thời tiết thời gian thực với giao diện Cyberpunk độc đáo. Dự báo chính xác 7 ngày.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Announcements Tab -->
+                    <div class="notification-list" id="announcements">
+                        <div class="notification-item new">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Music Hub</div>
+                                    <div class="notification-item-time">5 giờ trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-announcement">Thông báo</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Giao diện Music Hub được nâng cấp với hiệu ứng động, âm thanh và trải nghiệm mua sắm tương lai.
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Sự kiện Cyberpunk 2024</div>
+                                    <div class="notification-item-time">1 tuần trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-announcement">Thông báo</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Tham gia sự kiện đặc biệt với phần thưởng NFT độc quyền và trải nghiệm thực tế ảo.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Tab -->
+                    <div class="notification-list" id="system">
+                        <div class="notification-item">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Bảo trì hệ thống</div>
+                                    <div class="notification-item-time">2 ngày trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-system">Hệ thống</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Hệ thống đã được bảo trì và nâng cấp từ 2:00 - 4:00 AM. Cảm ơn bạn đã kiên nhẫn.
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <div class="notification-item-header">
+                                <div>
+                                    <div class="notification-item-title">Cập nhật bảo mật</div>
+                                    <div class="notification-item-time">1 tuần trước</div>
+                                </div>
+                                <span class="notification-item-type notification-type-system">Hệ thống</span>
+                            </div>
+                            <div class="notification-item-content">
+                                Đã cập nhật các bản vá bảo mật mới nhất. Tài khoản của bạn được bảo vệ tốt hơn.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notification-center-footer">
+                    <button class="notification-footer-btn" onclick="markAllAsRead()">
+                        Đánh dấu tất cả đã đọc
+                    </button>
+                    <button class="notification-footer-btn" onclick="clearAllNotifications()">
+                        Xóa tất cả
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-content">
+                <div class="sidebar-letter">S</div>
+                <div class="sidebar-letter">H</div>
+                <div class="sidebar-letter">Y</div>
+                <div class="sidebar-letter">R</div>
+                <div class="sidebar-letter">E</div>
+                <div class="sidebar-letter">D</div>
+            </div>
+        </div>
+
+        <!-- Weather Widget -->
+        <div class="weather-widget draggable-widget" id="weatherWidget" data-widget="weather">
+            <div class="widget-drag-handle">
+                <i class='bx bx-move'></i>
+            </div>
+            <div class="weather-header">
+                <i class='bx bx-cloud'></i>
+                <span class="weather-title">Weather</span>
+                <button class="weather-refresh" onclick="updateWeather()">
+                    <i class='bx bx-refresh'></i>
+                </button>
+            </div>
+            <div class="weather-content">
+                <div class="weather-location" id="weatherLocation">Getting location...</div>
+                <div class="weather-temp" id="weatherTemp">--°</div>
+                <div class="weather-condition" id="weatherCondition">Loading...</div>
+                <div class="weather-details">
+                    <div class="weather-detail">
+                        <i class='bx bx-droplet'></i>
+                        <span id="weatherHumidity">--%</span>
+                    </div>
+                    <div class="weather-detail">
+                        <i class='bx bx-wind'></i>
+                        <span id="weatherWind">-- km/h</span>
+                    </div>
+                </div>
+                <div class="weather-forecast" id="weatherForecast">
+                    <!-- Forecast items will be added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Content -->
+            <div class="hero-content">
+                <h1 class="hero-title">SHYRED</h1>
+                
+                <p class="hero-description">
+                     Xin chào, <span class="highlight-glow">tôi là Lê Bảo </span>
+                     Một người trẻ đang tìm kiếm chính mình qua từng dòng code và những ước mơ chưa thành. 
+                     Trang web này là nơi tôi lưu giữ hành trình trưởng thành, từ những ngày loay hoay, chênh vênh đến lúc biết đứng dậy và đi tiếp. 
+                     Dù chỉ là một góc nhỏ giữa thế giới rộng lớn, 
+                     mình mong rằng câu chuyện của mình sẽ chạm đến bạn 
+                     một cách thật lặng lẽ mà ấm áp.
+                </p>
+
+                <div class="action-buttons">
+                    <a href="#" class="btn btn-primary" id="primaryButton">DISCOVER</a>
+                    <a href="video.html" class="btn btn-secondary">SHOW VIDEO</a>
+                </div>
+
+                <!-- Statistics -->
+                <div class="statistics">
+                    <div class="stat-item">
+                        <div class="stat-number">27K+</div>
+                        <div class="stat-label">artist</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">20K+</div>
+                        <div class="stat-label">artwork</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">7K+</div>
+                        <div class="stat-label">auction</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Content - Character Image -->
+            <div class="character-section">
+                <div class="character-container">
+                    <div class="character-bg-glow"></div>
+                    <div class="character-image-wrapper">
+                        <img
+                            id="characterImage"
+                            src=""
+                            alt="User Avatar"
+                            class="character-image"
+                        />
+                    </div>
+                    <div class="character-outer-glow"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional glow effects -->
+        <div class="glow-effect glow-purple"></div>
+        <div class="glow-effect glow-blue"></div>
+
+        <!-- Voice Command Widget -->
+        <div class="voice-widget draggable-widget" id="voiceWidget" data-widget="voice">
+            <div class="widget-drag-handle">
+                <i class='bx bx-move'></i>
+            </div>
+            <div class="voice-header">
+                <i class='bx bx-microphone'></i>
+                <span class="voice-title">Voice Control</span>
+                <button class="voice-toggle" onclick="toggleVoiceRecognition()" id="voiceToggle">
+                    <i class='bx bx-play'></i>
+                </button>
+            </div>
+            <div class="voice-content">
+                <div class="voice-status" id="voiceStatus">Press to start listening</div>
+                <div class="voice-transcript" id="voiceTranscript">Say something...</div>
+                <div class="voice-commands">
+                    <div class="command-item">
+                        <span class="command-text">"Go to marketplace"</span>
+                    </div>
+                    <div class="command-item">
+                        <span class="command-text">"Open profile"</span>
+                    </div>
+                    <div class="command-item">
+                        <span class="command-text">"Change theme"</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drag-and-Drop Customization Panel -->
+        <div class="customization-panel" id="customizationPanel">
+            <div class="panel-toggle" onclick="toggleCustomizationPanel()">
+                <i class='bx bx-customize'></i>
+            </div>
+            <div class="panel-content" id="panelContent">
+                <div class="panel-header">
+                    <h3>Customize Layout</h3>
+                    <button class="close-panel" onclick="toggleCustomizationPanel()">
+                        <i class='bx bx-x'></i>
+                    </button>
+                </div>
+                <div class="widget-library">
+                    <h4>Available Widgets</h4>
+                    <div class="library-widgets">
+                        <div class="library-widget" draggable="true" data-widget-type="clock">
+                            <i class='bx bx-time'></i>
+                            <span>Digital Clock</span>
+                        </div>
+                        <div class="library-widget" draggable="true" data-widget-type="calculator">
+                            <i class='bx bx-calculator'></i>
+                            <span>Calculator</span>
+                        </div>
+                        <div class="library-widget" draggable="true" data-widget-type="notes">
+                            <i class='bx bx-note'></i>
+                            <span>Quick Notes</span>
+                        </div>
+                        <div class="library-widget" draggable="true" data-widget-type="music">
+                            <i class='bx bx-music'></i>
+                            <span>Music Player</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="layout-controls">
+                    <h4>Layout Actions</h4>
+                    <button class="control-btn" onclick="resetLayout()">
+                        <i class='bx bx-reset'></i>
+                        Reset Layout
+                    </button>
+                    <button class="control-btn" onclick="saveLayout()">
+                        <i class='bx bx-save'></i>
+                        Save Layout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Widget Drop Zone -->
+        <div class="widget-drop-zone" id="widgetDropZone">
+            <div class="drop-zone-indicator">
+                <i class='bx bx-plus'></i>
+                <span>Drop widgets here</span>
+            </div>
+        </div>
+
+        <!-- 3D Holographic Effects Container -->
+        <div class="hologram-container" id="hologramContainer">
+            <!-- Holographic Avatar Display -->
+            <div class="hologram-avatar" id="hologramAvatar">
+                <div class="hologram-projection">
+                    <div class="hologram-scanlines"></div>
+                    <div class="hologram-content">
+                        <img id="hologramImage" src="" alt="Holographic Avatar" class="hologram-image">
+                        <div class="hologram-info">
+                            <div class="holo-name" id="holoName">USER_NAME</div>
+                            <div class="holo-status">ONLINE</div>
+                        </div>
+                    </div>
+                    <div class="hologram-base"></div>
+                </div>
+            </div>
+
+            <!-- 3D Data Visualization -->
+            <div class="hologram-data-viz" id="hologramDataViz">
+                <div class="data-cube">
+                    <div class="cube-face front">
+                        <div class="data-stream">
+                            <div class="data-point"></div>
+                            <div class="data-point"></div>
+                            <div class="data-point"></div>
+                        </div>
+                    </div>
+                    <div class="cube-face back">
+                        <div class="data-grid"></div>
+                    </div>
+                    <div class="cube-face right">
+                        <div class="wave-pattern"></div>
+                    </div>
+                    <div class="cube-face left">
+                        <div class="circuit-pattern"></div>
+                    </div>
+                    <div class="cube-face top">
+                        <div class="neural-network"></div>
+                    </div>
+                    <div class="cube-face bottom">
+                        <div class="data-flow"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating 3D Elements -->
+            <div class="floating-elements" id="floatingElements">
+                <!-- Elements will be dynamically created -->
+            </div>
+
+            <!-- Holographic Control Panel -->
+            <div class="holo-control-panel" id="holoControlPanel">
+                <div class="control-title">3D HOLOGRAM CONTROLS</div>
+                <div class="control-buttons">
+                    <button class="holo-btn" onclick="toggleHologramAvatar()">
+                        <i class='bx bx-user'></i>
+                        Avatar
+                    </button>
+                    <button class="holo-btn" onclick="toggleDataVisualization()">
+                        <i class='bx bx-cube'></i>
+                        Data Viz
+                    </button>
+                    <button class="holo-btn" onclick="toggleFloatingElements()">
+                        <i class='bx bx-scatter-chart'></i>
+                        Elements
+                    </button>
+                    <button class="holo-btn" onclick="cycleHologramMode()">
+                        <i class='bx bx-refresh'></i>
+                        Mode
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Welcome Notification -->
+        <div class="welcome-notification" id="welcomeNotification"></div>
+    </div>
+
+    <script>
+        // Particle Effects System
+        class ParticleSystem {
+            constructor() {
+                this.container = document.getElementById('particles');
+                this.particles = [];
+                this.maxParticles = 50;
+                this.init();
+            }
+
+            init() {
+                this.createParticles();
+                this.animateParticles();
+            }
+
+            createParticles() {
+                for (let i = 0; i < this.maxParticles; i++) {
+                    this.createParticle();
+                }
+            }
+
+            createParticle() {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random position
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                // Random animation properties
+                const animationDelay = Math.random() * 2 + 's';
+                const animationDuration = (2 + Math.random() * 3) + 's';
+                
+                particle.style.animationDelay = animationDelay;
+                particle.style.animationDuration = animationDuration;
+                
+                this.container.appendChild(particle);
+                this.particles.push({
+                    element: particle,
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5
+                });
+            }
+
+            animateParticles() {
+                setInterval(() => {
+                    this.particles.forEach(particle => {
+                        particle.x += particle.vx;
+                        particle.y += particle.vy;
+                        
+                        // Boundary check
+                        if (particle.x < 0 || particle.x > window.innerWidth) {
+                            particle.vx *= -1;
+                        }
+                        if (particle.y < 0 || particle.y > window.innerHeight) {
+                            particle.vy *= -1;
+                        }
+                        
+                        // Keep within bounds
+                        particle.x = Math.max(0, Math.min(window.innerWidth, particle.x));
+                        particle.y = Math.max(0, Math.min(window.innerHeight, particle.y));
+                        
+                        particle.element.style.left = particle.x + 'px';
+                        particle.element.style.top = particle.y + 'px';
+                    });
+                }, 50);
+            }
+        }
+
+        // Load and apply saved theme
+        function loadSavedTheme() {
+            const currentUser = JSON.parse(localStorage.getItem('shyred_current_user') || 'null');
+            if (currentUser && currentUser.settings && currentUser.settings.theme) {
+                const theme = currentUser.settings.theme;
+                applyTheme(theme);
+                console.log('Applied saved theme:', theme);
+            }
+        }
+
+        // Apply theme to page
+        function applyTheme(theme) {
+            const root = document.documentElement;
+            root.style.setProperty('--cyber-purple', theme.primaryColor);
+            root.style.setProperty('--cyber-blue', theme.secondaryColor);
+            root.style.setProperty('--cyber-pink', theme.accentColor);
+            root.style.setProperty('--cyber-glow', theme.primaryColor);
+
+            // Update background gradient
+            const backgroundGradient = document.querySelector('.background-gradient');
+            if (backgroundGradient) {
+                const rgb = hexToRgb(theme.primaryColor);
+                backgroundGradient.style.background = `linear-gradient(135deg, var(--cyber-dark) 0%, var(--cyber-dark) 60%, rgba(${rgb}, 0.2) 100%)`;
+            }
+
+            // Update glow effects manually for elements that need specific opacity
+            const glowPurple = document.querySelector('.glow-purple');
+            const glowBlue = document.querySelector('.glow-blue');
+
+            if (glowPurple) {
+                const rgb = hexToRgb(theme.primaryColor);
+                glowPurple.style.background = `rgba(${rgb}, 0.1)`;
+            }
+            if (glowBlue) {
+                const rgb = hexToRgb(theme.secondaryColor);
+                glowBlue.style.background = `rgba(${rgb}, 0.1)`;
+            }
+        }
+
+        // Helper function to convert hex to rgb
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ?
+                `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` :
+                '180, 71, 235';
+        }
+
+        // Helper function to get default avatar
+        function getDefaultAvatar() {
+            return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9InVybCgjZ3JhZGllbnQwKSIvPgo8Y2lyY2xlIGN4PSIyMCIgY3k9IjE1IiByPSI2IiBmaWxsPSJ3aGl0ZSIgZmlsbC1vcGFjaXR5PSIwLjgiLz4KPHBhdGggZD0iTTMwIDMwQzMwIDI1LjU4MjggMjYuNDE4MyAyMiAyMiAyMkgxMkM3LjU4MTcyIDIyIDQgMjUuNTgyOCA0IDMwVjMwSDMwWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC44Ii8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImdyYWRpZW50MCIgeDElPSIwIiB5MT0iMCIgeDI9IjQwIiB5Mj0iNDAiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0I0NDdFQiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyQjZDRUUiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4=';
+        }
+
+        // Check authentication status and update UI
+        function updateAuthUI() {
+            const currentUser = JSON.parse(localStorage.getItem('shyred_current_user') || 'null');
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const userMenu = document.getElementById('userMenu');
+            const userName = document.getElementById('userName');
+            const primaryButton = document.getElementById('primaryButton');
+            const userAvatar = document.getElementById('userAvatar');
+            const characterImage = document.getElementById('characterImage');
+
+            // Update character image with user avatar or default
+            if (characterImage) {
+                characterImage.src = (currentUser && currentUser.avatar) ? currentUser.avatar : getDefaultAvatar();
+            }
+
+            // Update all avatar elements on page
+            updateAllAvatars(currentUser);
+
+            if (currentUser) {
+                // User is logged in - hide auth buttons, show user menu
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (registerBtn) registerBtn.style.display = 'none';
+                if (userMenu) userMenu.style.display = 'flex';
+                if (userName) userName.textContent = currentUser.username;
+
+                // Show user avatar
+                if (currentUser.avatar && userAvatar) {
+                    userAvatar.src = currentUser.avatar;
+                    userAvatar.style.display = 'block';
+                }
+
+                // Change primary button to PROFILE
+                if (primaryButton) {
+                    primaryButton.textContent = 'PROFILE';
+                    primaryButton.href = 'profile.html';
+                }
+
+                // Check if this is a fresh login (show welcome message)
+                const isNewLogin = localStorage.getItem('shyred_new_login');
+                if (isNewLogin === 'true') {
+                    showWelcomeNotification(currentUser.username);
+                    localStorage.removeItem('shyred_new_login');
+                }
+            } else {
+                // User is not logged in - show auth buttons, hide user menu
+                if (loginBtn) loginBtn.style.display = 'inline-block';
+                if (registerBtn) registerBtn.style.display = 'inline-block';
+                if (userMenu) userMenu.style.display = 'none';
+
+                // Hide user avatar
+                if (userAvatar) userAvatar.style.display = 'none';
+
+                // Keep primary button as DISCOVER
+                if (primaryButton) {
+                    primaryButton.textContent = 'DISCOVER';
+                    primaryButton.href = '#';
+                }
+            }
+        }
+
+        // Show welcome notification
+        function showWelcomeNotification(username) {
+            const notification = document.getElementById('welcomeNotification');
+            notification.textContent = `Chào mừng ${username} đến với SHYRED! 🎉`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Logout function
+        function logout(event) {
+            if (event) event.preventDefault();
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                localStorage.removeItem('shyred_current_user');
+                updateAuthUI();
+
+                // Show logout notification
+                const notification = document.getElementById('welcomeNotification');
+                notification.textContent = 'Đã đăng xuất thành công!';
+                notification.style.background = 'linear-gradient(45deg, #ef4444, #dc2626)';
+                notification.style.display = 'block';
+
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    notification.style.background = 'linear-gradient(45deg, var(--cyber-blue), var(--cyber-purple))';
+                }, 2000);
+            }
+        }
+
+        // Smooth scrolling for navigation links
+        function initSmoothScrolling() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Remove active class from all links
+                    navLinks.forEach(nav => nav.classList.remove('active'));
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        // Button hover effects
+        function initButtonEffects() {
+            const buttons = document.querySelectorAll('.btn');
+            
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.05)';
+                });
+                
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+                
+                button.addEventListener('click', function() {
+                    // Add click animation
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1.05)';
+                    }, 100);
+                });
+            });
+        }
+
+        // Sidebar letter effects
+        function initSidebarEffects() {
+            const letters = document.querySelectorAll('.sidebar-letter');
+            
+            letters.forEach(letter => {
+                letter.addEventListener('click', function() {
+                    // Add glow effect on click
+                    this.style.textShadow = '0 0 20px var(--cyber-glow)';
+                    this.style.color = 'var(--cyber-glow)';
+                    
+                    setTimeout(() => {
+                        this.style.textShadow = '';
+                        this.style.color = '';
+                    }, 1000);
+                });
+            });
+        }
+
+        // Character image glow effect on hover
+        function initCharacterEffects() {
+            const characterWrapper = document.querySelector('.character-image-wrapper');
+            const characterGlow = document.querySelector('.character-outer-glow');
+            
+            if (characterWrapper && characterGlow) {
+                characterWrapper.addEventListener('mouseenter', function() {
+                    characterGlow.style.filter = 'blur(32px)';
+                    characterGlow.style.opacity = '1';
+                });
+                
+                characterWrapper.addEventListener('mouseleave', function() {
+                    characterGlow.style.filter = 'blur(24px)';
+                    characterGlow.style.opacity = '0.7';
+                });
+            }
+        }
+
+        // Statistics counter animation
+        function animateCounters() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const target = entry.target;
+                        const finalNumber = target.textContent;
+                        const number = parseInt(finalNumber.replace(/[^\d]/g, ''));
+                        const suffix = finalNumber.replace(/[\d]/g, '');
+                        
+                        animateNumber(target, 0, number, suffix, 2000);
+                        observer.unobserve(target);
+                    }
+                });
+            });
+            
+            statNumbers.forEach(stat => {
+                observer.observe(stat);
+            });
+        }
+
+        function animateNumber(element, start, end, suffix, duration) {
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+                const current = Math.floor(start + (end - start) * easeOutQuart);
+                
+                element.textContent = current + suffix;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        // Handle window resize
+        function handleResize() {
+            window.addEventListener('resize', () => {
+                // Recreate particles for new window size
+                const particleSystem = new ParticleSystem();
+            });
+        }
+
+        // Loading animation
+        function initLoadingAnimation() {
+            const heroTitle = document.querySelector('.hero-title');
+            const heroDescription = document.querySelector('.hero-description');
+            const actionButtons = document.querySelector('.action-buttons');
+            const characterWrapper = document.querySelector('.character-image-wrapper');
+            
+            // Initially hide elements
+            [heroTitle, heroDescription, actionButtons, characterWrapper].forEach(el => {
+                if (el) {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(50px)';
+                }
+            });
+            
+            // Animate elements in sequence
+            setTimeout(() => {
+                if (heroTitle) {
+                    heroTitle.style.transition = 'all 0.8s ease';
+                    heroTitle.style.opacity = '1';
+                    heroTitle.style.transform = 'translateY(0)';
+                }
+            }, 200);
+            
+            setTimeout(() => {
+                if (heroDescription) {
+                    heroDescription.style.transition = 'all 0.8s ease';
+                    heroDescription.style.opacity = '1';
+                    heroDescription.style.transform = 'translateY(0)';
+                }
+            }, 400);
+            
+            setTimeout(() => {
+                if (actionButtons) {
+                    actionButtons.style.transition = 'all 0.8s ease';
+                    actionButtons.style.opacity = '1';
+                    actionButtons.style.transform = 'translateY(0)';
+                }
+            }, 600);
+            
+            setTimeout(() => {
+                if (characterWrapper) {
+                    characterWrapper.style.transition = 'all 1s ease';
+                    characterWrapper.style.opacity = '1';
+                    characterWrapper.style.transform = 'translateY(0)';
+                }
+            }, 800);
+        }
+
+        // Unified avatar update function
+        function updateAllAvatars(currentUser) {
+            const avatarElements = [
+                document.getElementById('characterImage'),
+                document.getElementById('userAvatar'),
+                document.getElementById('navUserAvatar')
+            ];
+
+            const avatarSrc = (currentUser && currentUser.avatar) ? currentUser.avatar : getDefaultAvatar();
+
+            avatarElements.forEach(element => {
+                if (element) {
+                    element.src = avatarSrc;
+                }
+            });
+        }
+
+        // Listen for user data changes from other pages
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'shyred_current_user') {
+                const updatedUser = JSON.parse(e.newValue || 'null');
+                updateAuthUI();
+                updateAllAvatars(updatedUser);
+            }
+        });
+
+        // Weather System
+        class WeatherSystem {
+            constructor() {
+                this.currentLocation = null;
+                this.weatherData = null;
+                this.init();
+            }
+
+            init() {
+                this.getLocation();
+                // Update weather every 30 minutes
+                setInterval(() => this.updateWeather(), 30 * 60 * 1000);
+            }
+
+            getLocation() {
+                const locationElement = document.getElementById('weatherLocation');
+
+                if (navigator.geolocation) {
+                    locationElement.textContent = 'Getting location...';
+
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            this.currentLocation = {
+                                lat: position.coords.latitude,
+                                lon: position.coords.longitude
+                            };
+                            this.getLocationName();
+                            this.fetchWeatherData();
+                        },
+                        (error) => {
+                            console.log('Geolocation error:', error);
+                            // Fallback to default location (Ho Chi Minh City)
+                            this.currentLocation = { lat: 10.8231, lon: 106.6297 };
+                            locationElement.textContent = 'Ho Chi Minh City, VN';
+                            this.fetchWeatherData();
+                        },
+                        { timeout: 10000, enableHighAccuracy: true }
+                    );
+                } else {
+                    locationElement.textContent = 'Geolocation not supported';
+                    this.currentLocation = { lat: 10.8231, lon: 106.6297 };
+                    this.fetchWeatherData();
+                }
+            }
+
+            async getLocationName() {
+                try {
+                    // Simulated reverse geocoding
+                    const locationNames = [
+                        'Ho Chi Minh City, VN',
+                        'Hanoi, VN',
+                        'Da Nang, VN',
+                        'Can Tho, VN',
+                        'Nha Trang, VN'
+                    ];
+
+                    const locationElement = document.getElementById('weatherLocation');
+                    locationElement.textContent = locationNames[Math.floor(Math.random() * locationNames.length)];
+                } catch (error) {
+                    console.log('Error getting location name:', error);
+                }
+            }
+
+            fetchWeatherData() {
+                // Simulate weather API call with realistic data
+                setTimeout(() => {
+                    this.weatherData = this.generateRealisticWeather();
+                    this.updateWeatherDisplay();
+                }, 1000);
+            }
+
+            generateRealisticWeather() {
+                const conditions = [
+                    { name: 'sunny', icon: '☀️', temp: [28, 35] },
+                    { name: 'cloudy', icon: '☁️', temp: [25, 30] },
+                    { name: 'rainy', icon: '🌧️', temp: [22, 28] },
+                    { name: 'thunderstorm', icon: '⛈️', temp: [20, 26] },
+                    { name: 'partly cloudy', icon: '⛅', temp: [26, 32] }
+                ];
+
+                const currentCondition = conditions[Math.floor(Math.random() * conditions.length)];
+                const baseTemp = Math.floor(Math.random() * (currentCondition.temp[1] - currentCondition.temp[0]) + currentCondition.temp[0]);
+
+                return {
+                    current: {
+                        temp: baseTemp,
+                        condition: currentCondition.name,
+                        icon: currentCondition.icon,
+                        humidity: Math.floor(Math.random() * 40 + 40), // 40-80%
+                        windSpeed: Math.floor(Math.random() * 20 + 5), // 5-25 km/h
+                    },
+                    forecast: this.generateForecast(baseTemp)
+                };
+            }
+
+            generateForecast(baseTemp) {
+                const days = ['Today', 'Tomorrow', 'Thu', 'Fri', 'Sat'];
+                const icons = ['☀️', '⛅', '☁️', '🌧️', '⛈️'];
+
+                return days.slice(0, 3).map((day, index) => ({
+                    day: day,
+                    icon: icons[Math.floor(Math.random() * icons.length)],
+                    temp: baseTemp + Math.floor(Math.random() * 6 - 3) // ±3 degrees variation
+                }));
+            }
+
+            updateWeatherDisplay() {
+                if (!this.weatherData) return;
+
+                const { current, forecast } = this.weatherData;
+
+                // Update current weather
+                document.getElementById('weatherTemp').textContent = `${current.temp}°C`;
+                document.getElementById('weatherCondition').textContent = current.condition;
+                document.getElementById('weatherHumidity').textContent = `${current.humidity}%`;
+                document.getElementById('weatherWind').textContent = `${current.windSpeed} km/h`;
+
+                // Update weather icon in header
+                const weatherTitle = document.querySelector('.weather-title');
+                weatherTitle.innerHTML = `${current.icon} Weather`;
+
+                // Update forecast
+                const forecastContainer = document.getElementById('weatherForecast');
+                forecastContainer.innerHTML = forecast.map(item => `
+                    <div class="forecast-item">
+                        <div class="forecast-day">${item.day}</div>
+                        <div class="forecast-icon">${item.icon}</div>
+                        <div class="forecast-temp">${item.temp}°</div>
+                    </div>
+                `).join('');
+
+                // Add animation to temperature
+                this.animateTemperature();
+            }
+
+            animateTemperature() {
+                const tempElement = document.getElementById('weatherTemp');
+                tempElement.style.animation = 'glow-pulse 2s ease-in-out';
+                setTimeout(() => {
+                    tempElement.style.animation = '';
+                }, 2000);
+            }
+
+            updateWeather() {
+                const refreshBtn = document.querySelector('.weather-refresh');
+                refreshBtn.style.animation = 'spin 1s linear';
+
+                this.fetchWeatherData();
+
+                setTimeout(() => {
+                    refreshBtn.style.animation = '';
+                }, 1000);
+            }
+        }
+
+        // Global weather update function
+        function updateWeather() {
+            if (window.weatherSystem) {
+                window.weatherSystem.updateWeather();
+            }
+        }
+
+        // Voice Recognition System
+        class VoiceRecognitionSystem {
+            constructor() {
+                this.recognition = null;
+                this.isListening = false;
+                this.isSupported = false;
+                this.init();
+            }
+
+            init() {
+                // Check for browser support
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    this.isSupported = true;
+                    this.setupRecognition();
+                } else {
+                    this.showUnsupportedMessage();
+                }
+            }
+
+            setupRecognition() {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                this.recognition = new SpeechRecognition();
+
+                this.recognition.continuous = false;
+                this.recognition.interimResults = true;
+                this.recognition.lang = 'vi-VN'; // Vietnamese primary, fallback to English
+
+                this.recognition.onstart = () => {
+                    this.onStart();
+                };
+
+                this.recognition.onresult = (event) => {
+                    this.onResult(event);
+                };
+
+                this.recognition.onerror = (event) => {
+                    this.onError(event);
+                };
+
+                this.recognition.onend = () => {
+                    this.onEnd();
+                };
+            }
+
+            onStart() {
+                this.isListening = true;
+                this.updateUI();
+                document.getElementById('voiceStatus').textContent = 'Listening...';
+                document.getElementById('voiceTranscript').textContent = 'Speak now...';
+                document.getElementById('voiceTranscript').classList.add('active');
+            }
+
+            onResult(event) {
+                let transcript = '';
+                let isFinal = false;
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        isFinal = true;
+                    }
+                }
+
+                document.getElementById('voiceTranscript').textContent = transcript;
+
+                if (isFinal) {
+                    this.processCommand(transcript.toLowerCase().trim());
+                }
+            }
+
+            onError(event) {
+                console.log('Speech recognition error:', event.error);
+                this.isListening = false;
+                this.updateUI();
+
+                let errorMessage = 'Error occurred';
+                switch (event.error) {
+                    case 'network':
+                        errorMessage = 'Network error';
+                        break;
+                    case 'not-allowed':
+                        errorMessage = 'Microphone access denied';
+                        break;
+                    case 'no-speech':
+                        errorMessage = 'No speech detected';
+                        break;
+                    default:
+                        errorMessage = `Error: ${event.error}`;
+                }
+
+                document.getElementById('voiceStatus').textContent = errorMessage;
+            }
+
+            onEnd() {
+                this.isListening = false;
+                this.updateUI();
+                document.getElementById('voiceStatus').textContent = 'Press to start listening';
+
+                setTimeout(() => {
+                    document.getElementById('voiceTranscript').classList.remove('active');
+                    document.getElementById('voiceTranscript').textContent = 'Say something...';
+                }, 2000);
+            }
+
+            processCommand(command) {
+                console.log('Processing command:', command);
+
+                // Voice commands mapping
+                const commands = {
+                    // Navigation commands
+                    'go to music hub': () => window.location.href = 'Music_Hub.html',
+                    'music hub': () => window.location.href = 'Music_Hub.html',
+                    'open music hub': () => window.location.href = 'Music_Hub.html',
+
+                    'go to profile': () => window.location.href = 'profile.html',
+                    'profile': () => window.location.href = 'profile.html',
+                    'open profile': () => window.location.href = 'profile.html',
+
+                    'go to video': () => window.location.href = 'video.html',
+                    'video': () => window.location.href = 'video.html',
+                    'open video': () => window.location.href = 'video.html',
+
+                    'go to chat': () => window.location.href = 'chatting.html',
+                    'chat': () => window.location.href = 'chatting.html',
+                    'chatting': () => window.location.href = 'chatting.html',
+
+                    'go to settings': () => window.location.href = 'settings.html',
+                    'settings': () => window.location.href = 'settings.html',
+                    'open settings': () => window.location.href = 'settings.html',
+
+                    'go home': () => window.location.href = 'index.html',
+                    'home': () => window.location.href = 'index.html',
+
+                    // Utility commands
+                    'refresh weather': () => updateWeather(),
+                    'update weather': () => updateWeather(),
+
+                    'change theme': () => window.location.href = 'settings.html',
+                    'theme': () => window.location.href = 'settings.html',
+
+                    // Vietnamese commands
+                    'đi tới music hub': () => window.location.href = 'Music_Hub.html',
+                    'đi tới profile': () => window.location.href = 'profile.html',
+                    'đi tới video': () => window.location.href = 'video.html',
+                    'đi tới chat': () => window.location.href = 'chatting.html',
+                    'đi tới settings': () => window.location.href = 'settings.html',
+                    'về trang chủ': () => window.location.href = 'index.html',
+                    'cập nhật thời tiết': () => updateWeather(),
+                    'đổi giao diện': () => window.location.href = 'settings.html',
+                };
+
+                // Find and execute command
+                for (const [cmd, action] of Object.entries(commands)) {
+                    if (command.includes(cmd)) {
+                        this.showCommandFeedback(`Executing: ${cmd}`);
+                        setTimeout(action, 500); // Small delay for user feedback
+                        return;
+                    }
+                }
+
+                // If no command found
+                this.showCommandFeedback('Command not recognized');
+            }
+
+            showCommandFeedback(message) {
+                document.getElementById('voiceStatus').textContent = message;
+                document.getElementById('voiceStatus').style.color = 'var(--cyber-pink)';
+
+                setTimeout(() => {
+                    document.getElementById('voiceStatus').style.color = '';
+                }, 2000);
+            }
+
+            updateUI() {
+                const widget = document.getElementById('voiceWidget');
+                const toggle = document.getElementById('voiceToggle');
+                const status = document.getElementById('voiceStatus');
+
+                if (this.isListening) {
+                    widget.classList.add('listening');
+                    toggle.classList.add('listening');
+                    toggle.innerHTML = '<i class="bx bx-stop"></i>';
+                    status.classList.add('listening');
+                } else {
+                    widget.classList.remove('listening');
+                    toggle.classList.remove('listening');
+                    toggle.innerHTML = '<i class="bx bx-play"></i>';
+                    status.classList.remove('listening');
+                }
+            }
+
+            showUnsupportedMessage() {
+                document.getElementById('voiceStatus').textContent = 'Speech recognition not supported';
+                document.getElementById('voiceToggle').disabled = true;
+                document.getElementById('voiceToggle').style.opacity = '0.5';
+            }
+
+            start() {
+                if (!this.isSupported || this.isListening) return;
+
+                try {
+                    this.recognition.start();
+                } catch (error) {
+                    console.log('Error starting recognition:', error);
+                    this.showCommandFeedback('Error starting microphone');
+                }
+            }
+
+            stop() {
+                if (!this.isSupported || !this.isListening) return;
+
+                this.recognition.stop();
+            }
+
+            toggle() {
+                if (this.isListening) {
+                    this.stop();
+                } else {
+                    this.start();
+                }
+            }
+        }
+
+        // Global voice recognition toggle function
+        function toggleVoiceRecognition() {
+            if (window.voiceSystem) {
+                window.voiceSystem.toggle();
+            }
+        }
+
+        // Drag and Drop System
+        class DragDropSystem {
+            constructor() {
+                this.draggedElement = null;
+                this.offset = { x: 0, y: 0 };
+                this.widgets = new Map();
+                this.init();
+            }
+
+            init() {
+                this.setupDragHandlers();
+                this.loadSavedLayout();
+                this.createDefaultWidgets();
+            }
+
+            setupDragHandlers() {
+                // Handle draggable widgets
+                document.addEventListener('mousedown', (e) => {
+                    const dragHandle = e.target.closest('.widget-drag-handle');
+                    if (dragHandle) {
+                        e.preventDefault();
+                        this.startDrag(dragHandle.closest('.draggable-widget'), e);
+                    }
+                });
+
+                // Handle library widgets
+                document.addEventListener('dragstart', (e) => {
+                    const libraryWidget = e.target.closest('.library-widget');
+                    if (libraryWidget) {
+                        const widgetType = libraryWidget.dataset.widgetType;
+                        e.dataTransfer.setData('text/plain', widgetType);
+                        this.showDropZone();
+                    }
+                });
+
+                document.addEventListener('dragend', () => {
+                    this.hideDropZone();
+                });
+
+                // Mouse move and up handlers
+                document.addEventListener('mousemove', (e) => this.onMouseMove(e));
+                document.addEventListener('mouseup', () => this.endDrag());
+
+                // Drop zone handlers
+                const dropZone = document.getElementById('widgetDropZone');
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('drag-over');
+                });
+
+                dropZone.addEventListener('dragleave', () => {
+                    dropZone.classList.remove('drag-over');
+                });
+
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const widgetType = e.dataTransfer.getData('text/plain');
+                    this.createWidget(widgetType, { x: e.clientX, y: e.clientY });
+                    this.hideDropZone();
+                });
+            }
+
+            startDrag(element, e) {
+                this.draggedElement = element;
+                const rect = element.getBoundingClientRect();
+                this.offset.x = e.clientX - rect.left;
+                this.offset.y = e.clientY - rect.top;
+
+                element.classList.add('dragging');
+                element.style.zIndex = '1000';
+                document.body.style.userSelect = 'none';
+            }
+
+            onMouseMove(e) {
+                if (!this.draggedElement) return;
+
+                const x = e.clientX - this.offset.x;
+                const y = e.clientY - this.offset.y;
+
+                this.draggedElement.style.left = x + 'px';
+                this.draggedElement.style.top = y + 'px';
+            }
+
+            endDrag() {
+                if (!this.draggedElement) return;
+
+                this.draggedElement.classList.remove('dragging');
+                this.draggedElement.style.zIndex = '';
+                document.body.style.userSelect = '';
+
+                // Save position
+                this.saveWidgetPosition(this.draggedElement);
+
+                this.draggedElement = null;
+            }
+
+            showDropZone() {
+                document.getElementById('widgetDropZone').classList.add('active');
+            }
+
+            hideDropZone() {
+                const dropZone = document.getElementById('widgetDropZone');
+                dropZone.classList.remove('active', 'drag-over');
+            }
+
+            createWidget(type, position) {
+                const widgetId = 'widget_' + Date.now();
+                const widget = document.createElement('div');
+                widget.className = 'dynamic-widget draggable-widget';
+                widget.id = widgetId;
+                widget.dataset.widget = type;
+                widget.style.left = position.x + 'px';
+                widget.style.top = position.y + 'px';
+
+                const content = this.getWidgetContent(type);
+                widget.innerHTML = `
+                    <div class="widget-drag-handle">
+                        <i class='bx bx-move'></i>
+                    </div>
+                    <div class="widget-header">
+                        <span class="widget-title">${content.title}</span>
+                        <button class="widget-close" onclick="window.dragDropSystem.removeWidget('${widgetId}')">
+                            <i class='bx bx-x'></i>
+                        </button>
+                    </div>
+                    <div class="widget-content">
+                        ${content.html}
+                    </div>
+                `;
+
+                document.body.appendChild(widget);
+                this.widgets.set(widgetId, { type, element: widget });
+
+                // Initialize widget functionality
+                this.initializeWidget(widgetId, type);
+
+                // Save to layout
+                this.saveLayout();
+
+                // Add animation
+                widget.style.animation = 'slideInUp 0.5s ease-out';
+            }
+
+            getWidgetContent(type) {
+                const contents = {
+                    clock: {
+                        title: 'Digital Clock',
+                        html: '<div class="clock-display" id="clock_display">--:--:--</div>'
+                    },
+                    calculator: {
+                        title: 'Calculator',
+                        html: `
+                            <div class="calc-display" id="calc_display">0</div>
+                            <div class="calc-buttons">
+                                <button onclick="calculator.clear()">C</button>
+                                <button onclick="calculator.appendNumber('/')">/</button>
+                                <button onclick="calculator.appendNumber('*')">*</button>
+                                <button onclick="calculator.appendNumber('-')">-</button>
+                                <button onclick="calculator.appendNumber('7')">7</button>
+                                <button onclick="calculator.appendNumber('8')">8</button>
+                                <button onclick="calculator.appendNumber('9')">9</button>
+                                <button onclick="calculator.appendNumber('+')">+</button>
+                                <button onclick="calculator.appendNumber('4')">4</button>
+                                <button onclick="calculator.appendNumber('5')">5</button>
+                                <button onclick="calculator.appendNumber('6')">6</button>
+                                <button onclick="calculator.calculate()" rowspan="2">=</button>
+                                <button onclick="calculator.appendNumber('1')">1</button>
+                                <button onclick="calculator.appendNumber('2')">2</button>
+                                <button onclick="calculator.appendNumber('3')">3</button>
+                                <button onclick="calculator.appendNumber('0')" colspan="2">0</button>
+                                <button onclick="calculator.appendNumber('.')">.</button>
+                            </div>
+                        `
+                    },
+                    notes: {
+                        title: 'Quick Notes',
+                        html: '<textarea class="notes-area" placeholder="Type your notes here..." rows="5"></textarea>'
+                    },
+                    music: {
+                        title: 'Music Player',
+                        html: `
+                            <div class="music-controls">
+                                <button onclick="musicPlayer.previous()"><i class='bx bx-skip-previous'></i></button>
+                                <button onclick="musicPlayer.toggle()"><i class='bx bx-play' id="play_btn"></i></button>
+                                <button onclick="musicPlayer.next()"><i class='bx bx-skip-next'></i></button>
+                            </div>
+                            <div class="music-info">
+                                <div class="track-name">No track selected</div>
+                                <div class="progress-bar">
+                                    <div class="progress"></div>
+                                </div>
+                            </div>
+                        `
+                    }
+                };
+
+                return contents[type] || { title: 'Unknown Widget', html: '<p>Widget not found</p>' };
+            }
+
+            initializeWidget(widgetId, type) {
+                switch (type) {
+                    case 'clock':
+                        this.initClock(widgetId);
+                        break;
+                    case 'calculator':
+                        this.initCalculator();
+                        break;
+                    case 'notes':
+                        this.initNotes(widgetId);
+                        break;
+                    case 'music':
+                        this.initMusicPlayer();
+                        break;
+                }
+            }
+
+            initClock(widgetId) {
+                const updateClock = () => {
+                    const display = document.querySelector(`#${widgetId} .clock-display`);
+                    if (display) {
+                        const now = new Date();
+                        display.textContent = now.toLocaleTimeString();
+                    }
+                };
+
+                updateClock();
+                setInterval(updateClock, 1000);
+            }
+
+            initCalculator() {
+                if (!window.calculator) {
+                    window.calculator = {
+                        display: '',
+                        appendNumber: function(num) {
+                            this.display += num;
+                            document.getElementById('calc_display').textContent = this.display || '0';
+                        },
+                        clear: function() {
+                            this.display = '';
+                            document.getElementById('calc_display').textContent = '0';
+                        },
+                        calculate: function() {
+                            try {
+                                this.display = eval(this.display).toString();
+                                document.getElementById('calc_display').textContent = this.display;
+                            } catch (e) {
+                                document.getElementById('calc_display').textContent = 'Error';
+                                this.display = '';
+                            }
+                        }
+                    };
+                }
+            }
+
+            initNotes(widgetId) {
+                const textarea = document.querySelector(`#${widgetId} .notes-area`);
+                if (textarea) {
+                    // Load saved notes
+                    const savedNotes = localStorage.getItem(`notes_${widgetId}`);
+                    if (savedNotes) {
+                        textarea.value = savedNotes;
+                    }
+
+                    // Auto-save notes
+                    textarea.addEventListener('input', () => {
+                        localStorage.setItem(`notes_${widgetId}`, textarea.value);
+                    });
+                }
+            }
+
+            initMusicPlayer() {
+                if (!window.musicPlayer) {
+                    window.musicPlayer = {
+                        isPlaying: false,
+                        currentTrack: 0,
+                        tracks: ['Cyberpunk Theme', 'Neon Dreams', 'Digital Pulse'],
+
+                        toggle: function() {
+                            this.isPlaying = !this.isPlaying;
+                            const btn = document.getElementById('play_btn');
+                            if (btn) {
+                                btn.className = this.isPlaying ? 'bx bx-pause' : 'bx bx-play';
+                            }
+                            this.updateDisplay();
+                        },
+
+                        next: function() {
+                            this.currentTrack = (this.currentTrack + 1) % this.tracks.length;
+                            this.updateDisplay();
+                        },
+
+                        previous: function() {
+                            this.currentTrack = (this.currentTrack - 1 + this.tracks.length) % this.tracks.length;
+                            this.updateDisplay();
+                        },
+
+                        updateDisplay: function() {
+                            const trackName = document.querySelector('.track-name');
+                            if (trackName) {
+                                trackName.textContent = this.tracks[this.currentTrack];
+                            }
+                        }
+                    };
+
+                    window.musicPlayer.updateDisplay();
+                }
+            }
+
+            removeWidget(widgetId) {
+                const widget = document.getElementById(widgetId);
+                if (widget) {
+                    widget.style.animation = 'slideInUp 0.3s ease-out reverse';
+                    setTimeout(() => {
+                        widget.remove();
+                        this.widgets.delete(widgetId);
+                        this.saveLayout();
+                    }, 300);
+                }
+            }
+
+            saveWidgetPosition(element) {
+                const rect = element.getBoundingClientRect();
+                const position = {
+                    left: rect.left,
+                    top: rect.top
+                };
+
+                // Save to local storage
+                const layouts = JSON.parse(localStorage.getItem('widget_layouts') || '{}');
+                layouts[element.id] = position;
+                localStorage.setItem('widget_layouts', JSON.stringify(layouts));
+            }
+
+            saveLayout() {
+                const layout = {};
+                this.widgets.forEach((widget, id) => {
+                    const element = widget.element;
+                    const rect = element.getBoundingClientRect();
+                    layout[id] = {
+                        type: widget.type,
+                        position: {
+                            left: rect.left,
+                            top: rect.top
+                        }
+                    };
+                });
+
+                localStorage.setItem('custom_widget_layout', JSON.stringify(layout));
+            }
+
+            loadSavedLayout() {
+                const layout = JSON.parse(localStorage.getItem('custom_widget_layout') || '{}');
+                Object.entries(layout).forEach(([id, data]) => {
+                    this.createWidget(data.type, data.position);
+                });
+            }
+
+            resetLayout() {
+                // Remove all dynamic widgets
+                this.widgets.forEach((widget, id) => {
+                    widget.element.remove();
+                });
+                this.widgets.clear();
+
+                // Reset built-in widgets to default positions
+                const weatherWidget = document.getElementById('weatherWidget');
+                const voiceWidget = document.getElementById('voiceWidget');
+
+                if (weatherWidget) {
+                    weatherWidget.style.left = '20px';
+                    weatherWidget.style.top = '20px';
+                }
+
+                if (voiceWidget) {
+                    voiceWidget.style.right = '20px';
+                    voiceWidget.style.top = '20px';
+                    voiceWidget.style.left = 'auto';
+                }
+
+                // Clear saved layouts
+                localStorage.removeItem('custom_widget_layout');
+                localStorage.removeItem('widget_layouts');
+
+                this.showNotification('Layout reset to default');
+            }
+
+            createDefaultWidgets() {
+                // Create a default clock widget if no layout exists
+                const hasLayout = localStorage.getItem('custom_widget_layout');
+                if (!hasLayout) {
+                    setTimeout(() => {
+                        this.createWidget('clock', { x: window.innerWidth - 250, y: 100 });
+                    }, 1000);
+                }
+            }
+
+            showNotification(message) {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    bottom: 100px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: var(--cyber-purple);
+                    color: white;
+                    padding: 12px 24px;
+                    border-radius: 8px;
+                    font-weight: 600;
+                    z-index: 10000;
+                    animation: slideInUp 0.3s ease-out;
+                `;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+        }
+
+        // Global functions for layout management
+        function toggleCustomizationPanel() {
+            const panel = document.getElementById('customizationPanel');
+            panel.classList.toggle('open');
+        }
+
+        function resetLayout() {
+            if (window.dragDropSystem) {
+                window.dragDropSystem.resetLayout();
+            }
+        }
+
+        function saveLayout() {
+            if (window.dragDropSystem) {
+                window.dragDropSystem.saveLayout();
+                window.dragDropSystem.showNotification('Layout saved successfully');
+            }
+        }
+
+        // 3D Holographic Effects System
+        class HolographicSystem {
+            constructor() {
+                this.isActive = false;
+                this.currentMode = 'off'; // off, avatar, dataviz, elements, all
+                this.floatingElements = [];
+                this.modes = ['off', 'avatar', 'dataviz', 'elements', 'all'];
+                this.currentModeIndex = 0;
+                this.init();
+            }
+
+            init() {
+                this.setupHolographicElements();
+                this.createFloatingElements();
+                this.bindControls();
+
+                // Auto-activate after a delay
+                setTimeout(() => {
+                    this.activateMode('avatar');
+                }, 3000);
+            }
+
+            setupHolographicElements() {
+                const container = document.getElementById('hologramContainer');
+                const controlPanel = document.getElementById('holoControlPanel');
+
+                if (container && controlPanel) {
+                    controlPanel.classList.add('active');
+                }
+
+                // Set up holographic avatar with user data
+                this.updateHolographicAvatar();
+            }
+
+            updateHolographicAvatar() {
+                const currentUser = JSON.parse(localStorage.getItem('shyred_current_user') || 'null');
+                const hologramImage = document.getElementById('hologramImage');
+                const holoName = document.getElementById('holoName');
+
+                if (currentUser) {
+                    if (hologramImage) {
+                        hologramImage.src = currentUser.avatar || this.getDefaultAvatar();
+                    }
+                    if (holoName) {
+                        holoName.textContent = currentUser.username.toUpperCase();
+                    }
+                } else {
+                    if (hologramImage) {
+                        hologramImage.src = this.getDefaultAvatar();
+                    }
+                    if (holoName) {
+                        holoName.textContent = 'GUEST_USER';
+                    }
+                }
+            }
+
+            getDefaultAvatar() {
+                return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9InVybCgjZ3JhZGllbnQwKSIvPgo8Y2lyY2xlIGN4PSIyMCIgY3k9IjE1IiByPSI2IiBmaWxsPSJ3aGl0ZSIgZmlsbC1vcGFjaXR5PSIwLjgiLz4KPHBhdGggZD0iTTMwIDMwQzMwIDI1LjU4MjggMjYuNDE4MyAyMiAyMiAyMkgxMkM3LjU4MTcyIDIyIDQgMjUuNTgyOCA0IDMwVjMwSDMwWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC44Ii8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImdyYWRpZW50MCIgeDElPSIwIiB5MT0iMCIgeDI9IjQwIiB5Mj0iNDAiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0I0NDdFQiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyQjZDRUUiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4=';
+            }
+
+            createFloatingElements() {
+                const container = document.getElementById('floatingElements');
+                if (!container) return;
+
+                // Create 20 floating elements
+                for (let i = 0; i < 20; i++) {
+                    const element = document.createElement('div');
+                    element.className = 'floating-element';
+
+                    // Random positioning
+                    element.style.left = Math.random() * 80 + 10 + '%';
+                    element.style.top = Math.random() * 80 + 10 + '%';
+
+                    // Random animation delay
+                    element.style.animationDelay = Math.random() * 6 + 's';
+
+                    // Random size variation
+                    const size = 15 + Math.random() * 15;
+                    element.style.width = size + 'px';
+                    element.style.height = size + 'px';
+
+                    container.appendChild(element);
+                    this.floatingElements.push(element);
+                }
+            }
+
+            bindControls() {
+                // Add mouse movement for interactive holographic effects
+                document.addEventListener('mousemove', (e) => {
+                    if (this.currentMode === 'off') return;
+
+                    this.updateHolographicEffects(e.clientX, e.clientY);
+                });
+
+                // Listen for user data changes
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'shyred_current_user') {
+                        this.updateHolographicAvatar();
+                    }
+                });
+            }
+
+            updateHolographicEffects(mouseX, mouseY) {
+                const centerX = window.innerWidth / 2;
+                const centerY = window.innerHeight / 2;
+
+                const deltaX = (mouseX - centerX) / centerX;
+                const deltaY = (mouseY - centerY) / centerY;
+
+                // Update holographic avatar rotation based on mouse position
+                const avatar = document.getElementById('hologramAvatar');
+                if (avatar && this.currentMode === 'avatar' || this.currentMode === 'all') {
+                    const rotationX = deltaY * 10;
+                    const rotationY = -15 + deltaX * 10;
+                    avatar.querySelector('.hologram-projection').style.transform =
+                        `rotateY(${rotationY}deg) rotateX(${rotationX}deg)`;
+                }
+
+                // Update data visualization rotation
+                const dataViz = document.getElementById('hologramDataViz');
+                if (dataViz && (this.currentMode === 'dataviz' || this.currentMode === 'all')) {
+                    const cubeRotationX = deltaY * 5;
+                    const cubeRotationY = deltaX * 5;
+                    dataViz.style.transform =
+                        `translateY(-50%) rotateX(${cubeRotationX}deg) rotateY(${cubeRotationY}deg)`;
+                }
+
+                // Update floating elements
+                if (this.currentMode === 'elements' || this.currentMode === 'all') {
+                    this.floatingElements.forEach((element, index) => {
+                        const offsetX = Math.sin(Date.now() * 0.001 + index) * deltaX * 20;
+                        const offsetY = Math.cos(Date.now() * 0.001 + index) * deltaY * 20;
+                        element.style.transform = `translateX(${offsetX}px) translateY(${offsetY}px)`;
+                    });
+                }
+            }
+
+            activateMode(mode) {
+                this.currentMode = mode;
+                this.currentModeIndex = this.modes.indexOf(mode);
+
+                // Hide all elements first
+                this.hideAllElements();
+
+                // Show selected elements
+                switch (mode) {
+                    case 'avatar':
+                        this.showHologramAvatar();
+                        break;
+                    case 'dataviz':
+                        this.showDataVisualization();
+                        break;
+                    case 'elements':
+                        this.showFloatingElements();
+                        break;
+                    case 'all':
+                        this.showHologramAvatar();
+                        this.showDataVisualization();
+                        this.showFloatingElements();
+                        break;
+                    case 'off':
+                    default:
+                        // All elements already hidden
+                        break;
+                }
+
+                this.updateControlButtons();
+                this.showModeNotification(mode);
+            }
+
+            hideAllElements() {
+                const avatar = document.getElementById('hologramAvatar');
+                const dataViz = document.getElementById('hologramDataViz');
+                const elements = document.getElementById('floatingElements');
+
+                if (avatar) avatar.classList.remove('active');
+                if (dataViz) dataViz.classList.remove('active');
+                if (elements) elements.classList.remove('active');
+            }
+
+            showHologramAvatar() {
+                const avatar = document.getElementById('hologramAvatar');
+                if (avatar) {
+                    avatar.classList.add('active');
+                }
+            }
+
+            showDataVisualization() {
+                const dataViz = document.getElementById('hologramDataViz');
+                if (dataViz) {
+                    dataViz.classList.add('active');
+                }
+            }
+
+            showFloatingElements() {
+                const elements = document.getElementById('floatingElements');
+                if (elements) {
+                    elements.classList.add('active');
+                }
+            }
+
+            updateControlButtons() {
+                const buttons = document.querySelectorAll('.holo-btn');
+                buttons.forEach(btn => btn.classList.remove('active'));
+
+                // Highlight active buttons based on current mode
+                switch (this.currentMode) {
+                    case 'avatar':
+                        buttons[0]?.classList.add('active');
+                        break;
+                    case 'dataviz':
+                        buttons[1]?.classList.add('active');
+                        break;
+                    case 'elements':
+                        buttons[2]?.classList.add('active');
+                        break;
+                    case 'all':
+                        buttons.forEach(btn => btn.classList.add('active'));
+                        break;
+                }
+            }
+
+            cycleMode() {
+                this.currentModeIndex = (this.currentModeIndex + 1) % this.modes.length;
+                const newMode = this.modes[this.currentModeIndex];
+                this.activateMode(newMode);
+            }
+
+            showModeNotification(mode) {
+                const modeNames = {
+                    'off': 'Holographic Effects Disabled',
+                    'avatar': 'Holographic Avatar Active',
+                    'dataviz': 'Data Visualization Active',
+                    'elements': 'Floating Elements Active',
+                    'all': 'All Holographic Effects Active'
+                };
+
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(10, 11, 26, 0.9);
+                    border: 1px solid var(--cyber-glow);
+                    border-radius: 12px;
+                    padding: 20px 30px;
+                    color: var(--cyber-glow);
+                    font-weight: 600;
+                    text-align: center;
+                    z-index: 10000;
+                    animation: slideInUp 0.5s ease-out;
+                    box-shadow: 0 0 30px rgba(180, 71, 235, 0.5);
+                `;
+                notification.textContent = modeNames[mode];
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.animation = 'slideInUp 0.5s ease-out reverse';
+                    setTimeout(() => notification.remove(), 500);
+                }, 2000);
+            }
+
+            // Audio feedback for holographic interactions
+            playHolographicSound(type = 'activate') {
+                if (!window.audioSystem) return;
+
+                switch (type) {
+                    case 'activate':
+                        window.audioSystem.playSound(800, 200, 'sine');
+                        setTimeout(() => window.audioSystem.playSound(1200, 150, 'sine'), 100);
+                        break;
+                    case 'deactivate':
+                        window.audioSystem.playSound(600, 200, 'sine');
+                        setTimeout(() => window.audioSystem.playSound(400, 150, 'sine'), 100);
+                        break;
+                    case 'cycle':
+                        window.audioSystem.playSound(1000, 100, 'sine');
+                        break;
+                }
+            }
+        }
+
+        // Global holographic control functions
+        function toggleHologramAvatar() {
+            if (window.holographicSystem) {
+                const isActive = window.holographicSystem.currentMode === 'avatar';
+                window.holographicSystem.activateMode(isActive ? 'off' : 'avatar');
+                window.holographicSystem.playHolographicSound(isActive ? 'deactivate' : 'activate');
+            }
+        }
+
+        function toggleDataVisualization() {
+            if (window.holographicSystem) {
+                const isActive = window.holographicSystem.currentMode === 'dataviz';
+                window.holographicSystem.activateMode(isActive ? 'off' : 'dataviz');
+                window.holographicSystem.playHolographicSound(isActive ? 'deactivate' : 'activate');
+            }
+        }
+
+        function toggleFloatingElements() {
+            if (window.holographicSystem) {
+                const isActive = window.holographicSystem.currentMode === 'elements';
+                window.holographicSystem.activateMode(isActive ? 'off' : 'elements');
+                window.holographicSystem.playHolographicSound(isActive ? 'deactivate' : 'activate');
+            }
+        }
+
+        function cycleHologramMode() {
+            if (window.holographicSystem) {
+                window.holographicSystem.cycleMode();
+                window.holographicSystem.playHolographicSound('cycle');
+            }
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize all systems
+            const particleSystem = new ParticleSystem();
+            window.weatherSystem = new WeatherSystem();
+            window.voiceSystem = new VoiceRecognitionSystem();
+            window.dragDropSystem = new DragDropSystem();
+            window.holographicSystem = new HolographicSystem();
+            initSmoothScrolling();
+            initButtonEffects();
+            initSidebarEffects();
+            initCharacterEffects();
+            animateCounters();
+            handleResize();
+            initLoadingAnimation();
+
+            // Load saved theme first
+            loadSavedTheme();
+
+            // Update authentication UI
+            updateAuthUI();
+
+            // Setup alternative button handlers
+            setupButtonHandlers();
+
+            console.log('SHYRED website initialized successfully!');
+            console.log('Voice commands available: "go to music hub", "open profile", "change theme", etc.');
+            console.log('Drag & Drop: Drag widgets around, add new widgets from the customization panel!');
+            console.log('3D Holographics: Interactive 3D holographic effects with mouse control!');
+        });
+
+        // Add alternative click handlers for buttons
+        function setupButtonHandlers() {
+            // Settings buttons
+            document.querySelectorAll('[onclick*="settings.html"]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Settings button clicked in index');
+                    window.location.href = 'settings.html';
+                });
+            });
+
+            // Logout buttons
+            document.querySelectorAll('[onclick*="logout"]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Logout button clicked in index');
+                    logout(e);
+                });
+            });
+        }
+        ;
+
+        // Add some interactive features
+        document.addEventListener('click', function(e) {
+            // Create ripple effect on click
+            if (e.target.classList.contains('btn')) {
+                createRipple(e);
+            }
+        });
+
+        function createRipple(event) {
+            const button = event.target;
+            const ripple = document.createElement('span');
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = event.clientX - rect.left - size / 2;
+            const y = event.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('ripple');
+            
+            // Add ripple CSS if not exists
+            if (!document.querySelector('#ripple-style')) {
+                const style = document.createElement('style');
+                style.id = 'ripple-style';
+                style.textContent = `
+                    .ripple {
+                        position: absolute;
+                        border-radius: 50%;
+                        background: rgba(255, 255, 255, 0.3);
+                        transform: scale(0);
+                        animation: ripple-animation 0.6s linear;
+                        pointer-events: none;
+                    }
+                    
+                    @keyframes ripple-animation {
+                        to {
+                            transform: scale(2);
+                            opacity: 0;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            button.style.position = 'relative';
+            button.style.overflow = 'hidden';
+            button.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        }
+
+        // Notification Center System
+        class NotificationCenter {
+            constructor() {
+                this.modal = document.getElementById('notificationCenterModal');
+                this.btn = document.getElementById('notificationCenterBtn');
+                this.closeBtn = document.getElementById('notificationCenterClose');
+                this.badge = document.getElementById('notificationBadge');
+                this.tabs = document.querySelectorAll('.notification-tab');
+                this.lists = document.querySelectorAll('.notification-list');
+
+                this.unreadCount = 3; // Initial unread count
+                this.init();
+            }
+
+            init() {
+                // Open notification center
+                this.btn.addEventListener('click', () => {
+                    this.openModal();
+                });
+
+                // Close notification center
+                this.closeBtn.addEventListener('click', () => {
+                    this.closeModal();
+                });
+
+                // Close on outside click
+                this.modal.addEventListener('click', (e) => {
+                    if (e.target === this.modal) {
+                        this.closeModal();
+                    }
+                });
+
+                // Close on Escape key
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && this.modal.style.display === 'flex') {
+                        this.closeModal();
+                    }
+                });
+
+                // Tab switching
+                this.tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        this.switchTab(tab.dataset.tab);
+                    });
+                });
+
+                // Update badge
+                this.updateBadge();
+
+                // Auto-update badge periodically
+                setInterval(() => {
+                    this.checkForNewNotifications();
+                }, 30000); // Check every 30 seconds
+            }
+
+            openModal() {
+                this.modal.style.display = 'flex';
+                this.modal.style.animation = 'fadeIn 0.3s ease';
+                document.body.style.overflow = 'hidden';
+
+                // Play sound if notification sounds are enabled
+                this.playNotificationSound('open');
+
+                // Mark notifications as read when opened
+                setTimeout(() => {
+                    this.markVisibleAsRead();
+                }, 1000);
+            }
+
+            closeModal() {
+                this.modal.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => {
+                    this.modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }, 300);
+            }
+
+            switchTab(tabId) {
+                // Update tab buttons
+                this.tabs.forEach(tab => {
+                    tab.classList.remove('active');
+                    if (tab.dataset.tab === tabId) {
+                        tab.classList.add('active');
+                    }
+                });
+
+                // Update tab content
+                this.lists.forEach(list => {
+                    list.classList.remove('active');
+                    if (list.id === tabId) {
+                        list.classList.add('active');
+                    }
+                });
+
+                // Play tab switch sound
+                this.playNotificationSound('switch');
+            }
+
+            markVisibleAsRead() {
+                const activeList = document.querySelector('.notification-list.active');
+                const newItems = activeList.querySelectorAll('.notification-item.new');
+
+                newItems.forEach(item => {
+                    item.classList.remove('new');
+                    item.style.animation = 'fadeToRead 0.5s ease';
+                });
+
+                if (newItems.length > 0) {
+                    this.unreadCount = Math.max(0, this.unreadCount - newItems.length);
+                    this.updateBadge();
+                }
+            }
+
+            updateBadge() {
+                if (this.unreadCount > 0) {
+                    this.badge.textContent = this.unreadCount;
+                    this.badge.style.display = 'flex';
+                } else {
+                    this.badge.style.display = 'none';
+                }
+            }
+
+            checkForNewNotifications() {
+                // Simulate new notifications (in real app, this would be an API call)
+                const random = Math.random();
+                if (random < 0.1) { // 10% chance of new notification
+                    this.addNewNotification();
+                }
+            }
+
+            addNewNotification() {
+                this.unreadCount++;
+                this.updateBadge();
+
+                // Animate badge
+                this.badge.style.animation = 'notification-pulse 1s ease';
+
+                // Play notification sound
+                this.playNotificationSound('new');
+
+                // Show quick notification
+                if (window.notificationManager) {
+                    window.notificationManager.showManagedNotification(
+                        'Bạn có thông báo mới!',
+                        'info',
+                        true
+                    );
+                }
+            }
+
+            playNotificationSound(type) {
+                // Check if sounds are enabled
+                const currentUser = JSON.parse(localStorage.getItem('shyred_current_user') || 'null');
+                const soundsEnabled = currentUser?.settings?.notifications?.notificationSounds !== false;
+
+                if (!soundsEnabled) return;
+
+                // Create audio context if not exists
+                if (!window.audioContext) {
+                    try {
+                        window.audioContext = new (AudioContext || webkitAudioContext)();
+                    } catch (e) {
+                        return; // Audio not supported
+                    }
+                }
+
+                const frequencies = {
+                    'open': [800, 1000],
+                    'close': [1000, 800],
+                    'switch': [600],
+                    'new': [523, 659, 784] // C, E, G chord
+                };
+
+                const freq = frequencies[type] || [800];
+                this.playTone(freq);
+            }
+
+            playTone(frequencies) {
+                if (!window.audioContext) return;
+
+                frequencies.forEach((freq, index) => {
+                    const oscillator = window.audioContext.createOscillator();
+                    const gainNode = window.audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(window.audioContext.destination);
+
+                    oscillator.frequency.setValueAtTime(freq, window.audioContext.currentTime + index * 0.1);
+                    oscillator.type = 'sine';
+
+                    gainNode.gain.setValueAtTime(0.1, window.audioContext.currentTime + index * 0.1);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, window.audioContext.currentTime + index * 0.1 + 0.2);
+
+                    oscillator.start(window.audioContext.currentTime + index * 0.1);
+                    oscillator.stop(window.audioContext.currentTime + index * 0.1 + 0.2);
+                });
+            }
+        }
+
+        // Global notification center functions
+        window.markAllAsRead = function() {
+            const allNewItems = document.querySelectorAll('.notification-item.new');
+            allNewItems.forEach(item => {
+                item.classList.remove('new');
+            });
+
+            if (window.notificationCenter) {
+                window.notificationCenter.unreadCount = 0;
+                window.notificationCenter.updateBadge();
+            }
+
+            // Show success message
+            if (window.notificationManager) {
+                window.notificationManager.showManagedNotification(
+                    'Đã đánh dấu tất cả thông báo là đã đọc!',
+                    'success',
+                    true
+                );
+            }
+        };
+
+        window.clearAllNotifications = function() {
+            if (confirm('Bạn có chắc muốn xóa tất cả thông báo?')) {
+                const allLists = document.querySelectorAll('.notification-list');
+                allLists.forEach(list => {
+                    list.innerHTML = `
+                        <div class="empty-notifications">
+                            <i class='bx bx-bell-off'></i>
+                            <div>Không có thông báo nào</div>
+                        </div>
+                    `;
+                });
+
+                if (window.notificationCenter) {
+                    window.notificationCenter.unreadCount = 0;
+                    window.notificationCenter.updateBadge();
+                }
+
+                // Show success message
+                if (window.notificationManager) {
+                    window.notificationManager.showManagedNotification(
+                        'Đã xóa tất cả thông báo!',
+                        'success',
+                        true
+                    );
+                }
+            }
+        };
+
+        // Add CSS animations for notification center
+        const notificationCenterStyles = document.createElement('style');
+        notificationCenterStyles.innerHTML = `
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.9);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+
+            @keyframes fadeOut {
+                from {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                to {
+                    opacity: 0;
+                    transform: scale(0.9);
+                }
+            }
+
+            @keyframes fadeToRead {
+                0% {
+                    border-left-color: var(--cyber-glow);
+                }
+                100% {
+                    border-left-color: transparent;
+                }
+            }
+
+            @keyframes spin {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+        `;
+        document.head.appendChild(notificationCenterStyles);
+
+        // Initialize notification center when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            window.notificationCenter = new NotificationCenter();
+        });
+        
+    </script>
+    <script src="ux-assist.js" defer></script>
+  <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}</script>
+  <script src="global-player.js" defer></script>
+  <script src="ux-assist.js" defer></script>
+</body>
+</html>
